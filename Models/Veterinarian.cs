@@ -26,4 +26,9 @@ public ICollection<Availability> Availabilities { get; set; }
 
 public ICollection<Vaccination> Vaccinations { get; set; }
     = new List<Vaccination>();
+
+
+public ICollection<VeterinarianService> VeterinarianServices { get; set; }
+    = new List<VeterinarianService>();
+    
 }

@@ -24,5 +24,7 @@ public class Service
 
     public ICollection<Appointment> Appointments { get; set; }
     = new List<Appointment>();
+    public ICollection<VeterinarianService> VeterinarianServices { get; set; }
+    = new List<VeterinarianService>();
     
 }

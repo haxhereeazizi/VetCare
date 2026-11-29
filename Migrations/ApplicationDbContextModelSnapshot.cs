@@ -232,6 +232,9 @@ namespace VetCare.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("DurationInMinutes")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("EndTime")
                         .HasColumnType("TEXT");
 
@@ -241,6 +244,10 @@ namespace VetCare.Migrations
 
                     b.Property<int>("PetId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("ServiceId")
                         .HasColumnType("INTEGER");
@@ -293,6 +300,32 @@ namespace VetCare.Migrations
                     b.ToTable("Availabilities");
                 });
 
+            modelBuilder.Entity("VetCare.Models.ClinicWorkingHour", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("ClosingTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsOpen")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("OpeningTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DayOfWeek")
+                        .IsUnique();
+
+                    b.ToTable("ClinicWorkingHours");
+                });
+
             modelBuilder.Entity("VetCare.Models.MedicalRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -332,10 +365,11 @@ namespace VetCare.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime?>("BirthDate")
+                    b.Property<DateTime>("BirthDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Breed")
+                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
@@ -355,6 +389,10 @@ namespace VetCare.Migrations
                     b.Property<string>("Species")
                         .IsRequired()
                         .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Weight")
+                        .HasPrecision(7, 2)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -455,6 +493,21 @@ namespace VetCare.Migrations
                         .IsUnique();
 
                     b.ToTable("Veterinarians");
+                });
+
+            modelBuilder.Entity("VetCare.Models.VeterinarianService", b =>
+                {
+                    b.Property<int>("VeterinarianId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("VeterinarianId", "ServiceId");
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("VeterinarianServices");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -598,6 +651,25 @@ namespace VetCare.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("VetCare.Models.VeterinarianService", b =>
+                {
+                    b.HasOne("VetCare.Models.Service", "Service")
+                        .WithMany("VeterinarianServices")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VetCare.Models.Veterinarian", "Veterinarian")
+                        .WithMany("VeterinarianServices")
+                        .HasForeignKey("VeterinarianId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Service");
+
+                    b.Navigation("Veterinarian");
+                });
+
             modelBuilder.Entity("VetCare.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Pets");
@@ -618,6 +690,8 @@ namespace VetCare.Migrations
             modelBuilder.Entity("VetCare.Models.Service", b =>
                 {
                     b.Navigation("Appointments");
+
+                    b.Navigation("VeterinarianServices");
                 });
 
             modelBuilder.Entity("VetCare.Models.Veterinarian", b =>
@@ -627,6 +701,8 @@ namespace VetCare.Migrations
                     b.Navigation("Availabilities");
 
                     b.Navigation("Vaccinations");
+
+                    b.Navigation("VeterinarianServices");
                 });
 #pragma warning restore 612, 618
         }

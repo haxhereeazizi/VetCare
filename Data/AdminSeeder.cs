@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Identity;
 using VetCare.Constants;
 using VetCare.Models;
@@ -11,6 +10,14 @@ namespace VetCare.Data
             IServiceProvider serviceProvider,
             IConfiguration configuration)
         {
+            var environment = serviceProvider
+                .GetRequiredService<IWebHostEnvironment>();
+
+            if (!environment.IsDevelopment())
+            {
+                return;
+            }
+
             var userManager = serviceProvider
                 .GetRequiredService<UserManager<ApplicationUser>>();
 
@@ -23,7 +30,8 @@ namespace VetCare.Data
                 return;
             }
 
-            var existingUser = await userManager.FindByEmailAsync(email);
+            var existingUser = await userManager
+                .FindByEmailAsync(email);
 
             if (existingUser != null)
             {
@@ -46,8 +54,11 @@ namespace VetCare.Data
                 EmailConfirmed = true
             };
 
-            var createResult = await userManager.CreateAsync(
-                admin, password);
+            // Hash the assignment-specific admin password.
+            admin.PasswordHash = userManager.PasswordHasher
+                .HashPassword(admin, password);
+
+            var createResult = await userManager.CreateAsync(admin);
 
             if (!createResult.Succeeded)
             {
@@ -63,6 +74,8 @@ namespace VetCare.Data
 
             if (!roleResult.Succeeded)
             {
+                await userManager.DeleteAsync(admin);
+
                 var errors = string.Join(", ",
                     roleResult.Errors.Select(e => e.Description));
 

@@ -1,0 +1,319 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetCare.Constants;
+using VetCare.Data;
+using VetCare.Models;
+using VetCare.ViewModels;
+
+namespace VetCare.Controllers;
+
+[Authorize(Roles = RoleNames.Admin)]
+public class AdminVeterinariansController : Controller
+{
+    private readonly ApplicationDbContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
+
+    public AdminVeterinariansController(
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager)
+    {
+        _context = context;
+        _userManager = userManager;
+    }
+
+    // GET: AdminVeterinarians
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        var veterinarians = await _context.Veterinarians
+            .Include(v => v.User)
+            .AsNoTracking()
+            .OrderBy(v => v.User.FirstName)
+            .ThenBy(v => v.User.LastName)
+            .ToListAsync();
+
+        return View(veterinarians);
+    }
+
+    // GET: AdminVeterinarians/Create
+    [HttpGet]
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+    // POST: AdminVeterinarians/Create
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(
+        CreateVeterinarianViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var email = model.Email.Trim();
+
+        var existingUser = await _userManager
+            .FindByEmailAsync(email);
+
+        if (existingUser != null)
+        {
+            ModelState.AddModelError(
+                nameof(model.Email),
+                "This email address is already registered.");
+
+            return View(model);
+        }
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            var user = new ApplicationUser
+            {
+                FirstName = model.FirstName.Trim(),
+                LastName = model.LastName.Trim(),
+                Email = email,
+                UserName = email,
+                EmailConfirmed = true
+            };
+
+            var createResult = await _userManager
+                .CreateAsync(user, model.Password);
+
+            if (!createResult.Succeeded)
+            {
+                foreach (var error in createResult.Errors)
+                {
+                    ModelState.AddModelError(
+                        string.Empty, error.Description);
+                }
+
+                await transaction.RollbackAsync();
+
+                return View(model);
+            }
+
+            var roleResult = await _userManager
+                .AddToRoleAsync(user, RoleNames.Veterinarian);
+
+            if (!roleResult.Succeeded)
+            {
+                foreach (var error in roleResult.Errors)
+                {
+                    ModelState.AddModelError(
+                        string.Empty, error.Description);
+                }
+
+                await transaction.RollbackAsync();
+
+                return View(model);
+            }
+
+            var veterinarian = new Veterinarian
+            {
+                UserId = user.Id,
+                Specialization = model.Specialization.Trim(),
+                Biography = model.Biography?.Trim()
+            };
+
+            _context.Veterinarians.Add(veterinarian);
+
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+
+            TempData["SuccessMessage"] =
+                "Veterinarian created successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+        catch (DbUpdateException)
+        {
+            await transaction.RollbackAsync();
+
+            ModelState.AddModelError(
+                string.Empty,
+                "An error occurred while creating the veterinarian.");
+
+            return View(model);
+        }
+    }
+
+    // GET: AdminVeterinarians/Edit/5
+[HttpGet]
+public async Task<IActionResult> Edit(int id)
+{
+    var veterinarian = await _context.Veterinarians
+        .Include(v => v.User)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(v => v.Id == id);
+
+    if (veterinarian == null)
+    {
+        return NotFound();
+    }
+
+    var model = new EditVeterinarianViewModel
+    {
+        Id = veterinarian.Id,
+        FirstName = veterinarian.User.FirstName,
+        LastName = veterinarian.User.LastName,
+        Specialization = veterinarian.Specialization,
+        Biography = veterinarian.Biography
+    };
+
+    return View(model);
+}
+
+// POST: AdminVeterinarians/Edit/5
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Edit(
+    int id, EditVeterinarianViewModel model)
+{
+    if (id != model.Id)
+    {
+        return BadRequest();
+    }
+
+    if (!ModelState.IsValid)
+    {
+        return View(model);
+    }
+
+    var veterinarian = await _context.Veterinarians
+        .Include(v => v.User)
+        .FirstOrDefaultAsync(v => v.Id == id);
+
+    if (veterinarian == null)
+    {
+        return NotFound();
+    }
+
+    veterinarian.User.FirstName = model.FirstName.Trim();
+    veterinarian.User.LastName = model.LastName.Trim();
+    veterinarian.Specialization = model.Specialization.Trim();
+    veterinarian.Biography = model.Biography?.Trim();
+
+    try
+    {
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] =
+            "Veterinarian updated successfully.";
+
+        return RedirectToAction(nameof(Index));
+    }
+    catch (DbUpdateException)
+    {
+        ModelState.AddModelError(
+            string.Empty,
+            "An error occurred while updating the veterinarian.");
+
+        return View(model);
+    }
+}
+
+// GET: AdminVeterinarians/Delete/5
+[HttpGet]
+public async Task<IActionResult> Delete(int id)
+{
+    var veterinarian = await _context.Veterinarians
+        .Include(v => v.User)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(v => v.Id == id);
+
+    if (veterinarian == null)
+    {
+        return NotFound();
+    }
+
+    return View(veterinarian);
+}
+
+// POST: AdminVeterinarians/Delete/5
+[HttpPost, ActionName("Delete")]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> DeleteConfirmed(int id)
+{
+    await using var transaction =
+        await _context.Database.BeginTransactionAsync();
+
+    var veterinarian = await _context.Veterinarians
+        .Include(v => v.User)
+        .FirstOrDefaultAsync(v => v.Id == id);
+
+    if (veterinarian == null)
+    {
+        return NotFound();
+    }
+
+    var hasAppointments = await _context.Appointments
+        .AnyAsync(a => a.VeterinarianId == id);
+
+    var hasVaccinations = await _context.Vaccinations
+        .AnyAsync(v => v.VeterinarianId == id);
+
+    if (hasAppointments || hasVaccinations)
+    {
+        TempData["ErrorMessage"] =
+            "This veterinarian cannot be deleted because "
+            + "associated medical records or appointments exist.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    var user = veterinarian.User;
+
+    if (!await _userManager.IsInRoleAsync(
+            user, RoleNames.Veterinarian)
+        || (await _userManager.GetRolesAsync(user)).Count != 1)
+    {
+        TempData["ErrorMessage"] =
+            "This user account cannot be safely deleted.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    try
+    {
+        _context.Veterinarians.Remove(veterinarian);
+
+        await _context.SaveChangesAsync();
+
+        var deleteResult = await _userManager.DeleteAsync(user);
+
+        if (!deleteResult.Succeeded)
+        {
+            await transaction.RollbackAsync();
+
+            TempData["ErrorMessage"] =
+                "The veterinarian account could not be deleted.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        await transaction.CommitAsync();
+
+        TempData["SuccessMessage"] =
+            "Veterinarian deleted successfully.";
+
+        return RedirectToAction(nameof(Index));
+    }
+    catch (DbUpdateException)
+    {
+        await transaction.RollbackAsync();
+
+        TempData["ErrorMessage"] =
+            "An error occurred while deleting the veterinarian.";
+
+        return RedirectToAction(nameof(Index));
+    }
+}
+}

@@ -1,10 +1,11 @@
-
 @{
     ViewData["Title"] = "Admin Dashboard";
 }
 
 <div class="container mt-4">
+
     <h1>Admin Dashboard</h1>
+
     <p class="text-muted">
         Welcome to the VetCare administration panel.
     </p>
@@ -12,4 +13,36 @@
     <div class="alert alert-success">
         You are logged in as an Administrator.
     </div>
+
+    <div class="row mt-4">
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Veterinarian Management
+                    </h5>
+
+                    <p class="card-text">
+                        Manage veterinarians and their professional
+                        information.
+                    </p>
+
+                    <a asp-controller="AdminVeterinarians"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Manage Veterinarians
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
