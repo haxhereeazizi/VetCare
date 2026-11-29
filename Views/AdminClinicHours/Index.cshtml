@@ -1,0 +1,199 @@
+@model VetCare.ViewModels.ClinicWorkingHoursViewModel
+
+@{
+    ViewData["Title"] = "Clinic Working Hours";
+}
+
+<div class="container mt-4">
+
+    <h1>Clinic Working Hours</h1>
+
+    <p class="text-muted">
+        Configure the clinic's weekly opening and closing hours.
+    </p>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm mt-4">
+
+        <div class="card-body p-4">
+
+            <form asp-action="Index"
+                  method="post"
+                  id="clinicHoursForm">
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Day</th>
+                                <th>Opening Time</th>
+                                <th>Closing Time</th>
+                                <th>Is Open</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @for (int i = 0; i < Model.Days.Count; i++)
+                            {
+                                <tr class="working-hour-row">
+
+                                    <td>
+                                        <strong>
+                                            @Model.Days[i].DayOfWeek
+                                        </strong>
+
+                                        <input type="hidden"
+                                               asp-for="Days[i].DayOfWeek" />
+                                    </td>
+
+                                    <td>
+                                        <input asp-for="Days[i].OpeningTime"
+                                               asp-format="{0:HH:mm}"
+                                               type="time"
+                                               class="form-control opening-time" />
+
+                                        <span asp-validation-for="Days[i].OpeningTime"
+                                              class="text-danger">
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <input asp-for="Days[i].ClosingTime"
+                                               asp-format="{0:HH:mm}"
+                                               type="time"
+                                               class="form-control closing-time" />
+
+                                        <span asp-validation-for="Days[i].ClosingTime"
+                                              class="text-danger">
+                                        </span>
+
+                                        <div class="text-danger small time-error">
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="form-check form-switch">
+
+                                            <input asp-for="Days[i].IsOpen"
+                                                   class="form-check-input is-open" />
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Save Working Hours
+                    </button>
+
+                    <a asp-controller="Admin"
+                       asp-action="Index"
+                       class="btn btn-secondary">
+                        Back to Dashboard
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.getElementById("clinicHoursForm");
+
+            const rows = document.querySelectorAll(".working-hour-row");
+
+            function validateRow(row) {
+
+                const opening = row.querySelector(".opening-time");
+                const closing = row.querySelector(".closing-time");
+                const isOpen = row.querySelector(".is-open");
+                const error = row.querySelector(".time-error");
+
+                error.textContent = "";
+                closing.classList.remove("is-invalid");
+
+                if (!isOpen.checked) {
+                    return true;
+                }
+
+                if (!opening.value ||
+                    !closing.value ||
+                    opening.value >= closing.value) {
+
+                    error.textContent =
+                        "Closing time must be later than opening time.";
+
+                    closing.classList.add("is-invalid");
+
+                    return false;
+                }
+
+                return true;
+            }
+
+            rows.forEach(function (row) {
+
+                row.querySelectorAll("input").forEach(function (input) {
+
+                    input.addEventListener("change", function () {
+                        validateRow(row);
+                    });
+
+                });
+
+            });
+
+            form.addEventListener("submit", function (event) {
+
+                let isValid = true;
+
+                rows.forEach(function (row) {
+
+                    if (!validateRow(row)) {
+                        isValid = false;
+                    }
+
+                });
+
+                if (!isValid) {
+                    event.preventDefault();
+                }
+
+            });
+
+        });
+    </script>
+}

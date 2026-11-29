@@ -1,0 +1,134 @@
+@model VetCare.ViewModels.AvailabilityListViewModel
+
+@{
+    ViewData["Title"] = "Manage Availability";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-3">
+
+        <h1>Manage Availability</h1>
+
+        <a asp-action="Create"
+           asp-route-veterinarianId="@Model.VeterinarianId"
+           class="btn btn-primary">
+            + Add Availability
+        </a>
+
+    </div>
+
+    <h5 class="mb-4">
+        Veterinarian: @Model.VeterinarianName
+    </h5>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (!Model.Availabilities.Any())
+    {
+        <div class="alert alert-info">
+            No availability has been configured for this veterinarian.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="table table-striped table-hover align-middle">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Day</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var availability in Model.Availabilities)
+                    {
+                        <tr>
+
+                            <td>@availability.Id</td>
+
+                            <td>@availability.DayOfWeek</td>
+
+                            <td>
+                                @availability.StartTime.ToString("HH:mm")
+                            </td>
+
+                            <td>
+                                @availability.EndTime.ToString("HH:mm")
+                            </td>
+
+                            <td>
+                                @if (availability.IsActive)
+                                {
+                                    <span class="badge bg-success">
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        Inactive
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+
+                                <div class="d-flex gap-2">
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@availability.Id"
+                                       class="btn btn-warning btn-sm">
+                                        Edit
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@availability.Id"
+                                       class="btn btn-danger btn-sm">
+                                        Delete
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+    <a asp-controller="AdminVeterinarians"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Back to Veterinarians
+    </a>
+
+</div>

@@ -64,24 +64,36 @@
                             <td>@veterinarian.Specialization</td>
 
                             <td>@veterinarian.Biography</td>
-                            <td>
-                                    <div class="d-flex gap-2">
+                       <td>
+    <div class="d-flex flex-wrap gap-2">
 
-                                        <a asp-action="Edit"
-                                        asp-route-id="@veterinarian.Id"
-                                        class="btn btn-warning btn-sm">
-                                            Edit
-                                        </a>
+        <a asp-action="AssignServices"
+           asp-route-id="@veterinarian.Id"
+           class="btn btn-primary btn-sm">
+            Assign Services
+        </a>
 
-                                        <a asp-action="Delete"
-                                        asp-route-id="@veterinarian.Id"
-                                        class="btn btn-danger btn-sm">
-                                            Delete
-                                        </a>
+        <a asp-controller="AdminAvailabilities"
+           asp-action="Index"
+           asp-route-veterinarianId="@veterinarian.Id"
+           class="btn btn-info btn-sm">
+            Manage Availability
+        </a>
 
-                                    </div>
-                                </td>
+        <a asp-action="Edit"
+           asp-route-id="@veterinarian.Id"
+           class="btn btn-warning btn-sm">
+            Edit
+        </a>
 
+        <a asp-action="Delete"
+           asp-route-id="@veterinarian.Id"
+           class="btn btn-danger btn-sm">
+            Delete
+        </a>
+
+    </div>
+</td>
                         </tr>
                     }
                 </tbody>

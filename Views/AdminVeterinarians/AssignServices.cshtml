@@ -1,0 +1,125 @@
+@model VetCare.ViewModels.AssignServicesViewModel
+
+@{
+    ViewData["Title"] = "Assign Services";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-10 col-lg-8">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h2 class="mb-3">Assign Services</h2>
+
+                    <h5>
+                        Veterinarian: @Model.VeterinarianName
+                    </h5>
+
+                    <p class="text-muted">
+                        Select the services this veterinarian can provide.
+                    </p>
+
+                    <form asp-action="AssignServices"
+                          asp-route-id="@Model.VeterinarianId"
+                          method="post">
+
+                        <input type="hidden"
+                               asp-for="VeterinarianId" />
+
+                        <div asp-validation-summary="All"
+                             class="text-danger mb-3">
+                        </div>
+
+                        @if (!Model.AvailableServices.Any())
+                        {
+                            <div class="alert alert-info">
+                                No services are available.
+                            </div>
+                        }
+
+                        <div class="list-group mb-4">
+
+                            @foreach (var service in Model.AvailableServices)
+                            {
+                                var isSelected =
+                                    Model.SelectedServiceIds.Contains(service.Id);
+
+                                <label class="list-group-item">
+
+                                    <div class="d-flex align-items-center gap-3">
+
+                                        <input type="checkbox"
+                                               class="form-check-input"
+                                               name="SelectedServiceIds"
+                                               value="@service.Id"
+                                               checked="@isSelected"
+                                               disabled="@(!service.IsActive && !isSelected)" />
+
+                                        <div class="flex-grow-1">
+
+                                            <strong>@service.Name</strong>
+
+                                            <div class="text-muted small">
+
+                                                @service.Price.ToString("N2") TL
+                                                |
+                                                @service.DurationInMinutes minutes
+
+                                            </div>
+
+                                        </div>
+
+                                        @if (service.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Inactive
+                                            </span>
+                                        }
+
+                                    </div>
+
+                                </label>
+                            }
+
+                        </div>
+
+                        <div class="d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Save Assignments
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-secondary">
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

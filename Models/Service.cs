@@ -19,7 +19,9 @@ public class Service
 
     [Range(1, 480)]
     public int DurationInMinutes { get; set; }
-
+     
+    
+    [Display(Name = "Is Active")]
     public bool IsActive { get; set; } = true;
 
     public ICollection<Appointment> Appointments { get; set; }

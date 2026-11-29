@@ -1,0 +1,62 @@
+@model VetCare.ViewModels.ServiceViewModel
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger mb-3">
+</div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+
+    <input asp-for="Name" class="form-control" />
+
+    <span asp-validation-for="Name"
+          class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+
+    <textarea asp-for="Description"
+              class="form-control"
+              rows="4"></textarea>
+
+    <span asp-validation-for="Description"
+          class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Price" class="form-label"></label>
+
+    <input asp-for="Price"
+           type="number"
+           step="0.01"
+           min="0"
+           max="1000000"
+           class="form-control" />
+
+    <span asp-validation-for="Price"
+          class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="DurationInMinutes"
+           class="form-label"></label>
+
+    <input asp-for="DurationInMinutes"
+           class="form-control"
+           min="1"
+           max="480" />
+
+    <span asp-validation-for="DurationInMinutes"
+          class="text-danger"></span>
+</div>
+
+<div class="form-check mb-4">
+
+    <input asp-for="IsActive"
+           class="form-check-input" />
+
+    <label asp-for="IsActive"
+           class="form-check-label"></label>
+
+</div>
