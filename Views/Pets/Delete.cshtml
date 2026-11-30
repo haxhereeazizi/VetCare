@@ -1,0 +1,86 @@
+@model VetCare.Models.Pet
+
+@{
+    ViewData["Title"] = "Delete Pet";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8 col-lg-6">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h2 class="text-danger mb-4">
+                        Delete Pet
+                    </h2>
+
+                    <div class="alert alert-warning">
+
+                        Are you sure you want to delete
+                        <strong>@Model.Name</strong>?
+
+                        This action cannot be undone.
+
+                    </div>
+
+                    <dl class="row">
+
+                        <dt class="col-sm-4">Name</dt>
+                        <dd class="col-sm-8">@Model.Name</dd>
+
+                        <dt class="col-sm-4">Species</dt>
+                        <dd class="col-sm-8">@Model.Species</dd>
+
+                        <dt class="col-sm-4">Breed</dt>
+                        <dd class="col-sm-8">@Model.Breed</dd>
+
+                        <dt class="col-sm-4">Birth Date</dt>
+                        <dd class="col-sm-8">
+                            @(Model.BirthDate?.ToString("dd.MM.yyyy") ?? "Unknown")
+                        </dd>
+
+                        <dt class="col-sm-4">Weight</dt>
+                        <dd class="col-sm-8">
+                            @Model.Weight.ToString("0.##") kg
+                        </dd>
+
+                        <dt class="col-sm-4">Gender</dt>
+                        <dd class="col-sm-8">
+                            @(Model.Gender ?? "Unknown")
+                        </dd>
+
+                    </dl>
+
+                    <form asp-action="Delete"
+                          asp-route-id="@Model.Id"
+                          method="post">
+
+                        <div class="d-flex gap-2 mt-4">
+
+                            <button type="submit"
+                                    class="btn btn-danger">
+                                Delete Pet
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-secondary">
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

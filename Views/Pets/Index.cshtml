@@ -1,0 +1,149 @@
+@model IEnumerable<VetCare.Models.Pet>
+
+@{
+    ViewData["Title"] = "My Pets";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
+
+        <h1>My Pets</h1>
+
+        <a asp-action="Create"
+           class="btn btn-primary">
+            + Add Pet
+        </a>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            You have not registered any pets yet.
+            Click Add Pet to register your first pet.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+
+            @foreach (var pet in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+
+                    <div class="card shadow-sm h-100">
+
+                        <div class="card-body">
+
+                            <div class="text-center mb-3"
+                                 style="font-size: 48px;">
+
+                                @switch (pet.Species.ToLowerInvariant())
+                                {
+                                    case "cat":
+                                        <span>🐈</span>
+                                        break;
+
+                                    case "dog":
+                                        <span>🐕</span>
+                                        break;
+
+                                    case "rabbit":
+                                        <span>🐇</span>
+                                        break;
+
+                                    case "bird":
+                                        <span>🐦</span>
+                                        break;
+
+                                    default:
+                                        <span>🐾</span>
+                                        break;
+                                }
+
+                            </div>
+
+                            <h4 class="card-title text-center">
+                                @pet.Name
+                            </h4>
+
+                            <p class="text-muted text-center">
+                                @pet.Species - @pet.Breed
+                            </p>
+
+                            <hr />
+
+                            <p>
+                                <strong>Birth Date:</strong>
+                                @(pet.BirthDate?.ToString("dd.MM.yyyy") ?? "Unknown")
+                            </p>
+
+                            <p>
+                                <strong>Weight:</strong>
+                                @pet.Weight.ToString("0.##") kg
+                            </p>
+
+                            <p>
+                                <strong>Gender:</strong>
+                                @(pet.Gender ?? "Unknown")
+                            </p>
+
+                        </div>
+
+                        <div class="card-footer bg-transparent">
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <a asp-action="Details"
+                                   asp-route-id="@pet.Id"
+                                   class="btn btn-outline-primary btn-sm">
+                                    Details
+                                </a>
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@pet.Id"
+                                   class="btn btn-outline-warning btn-sm">
+                                    Edit
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@pet.Id"
+                                   class="btn btn-outline-danger btn-sm">
+                                    Delete
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+    <a asp-controller="PetOwner"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Back to Dashboard
+    </a>
+
+</div>

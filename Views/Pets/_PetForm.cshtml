@@ -1,0 +1,101 @@
+@model VetCare.ViewModels.PetViewModel
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger mb-3">
+</div>
+
+<div class="mb-3">
+
+    <label asp-for="Name"
+           class="form-label"></label>
+
+    <input asp-for="Name"
+           class="form-control"
+           placeholder="Enter pet name" />
+
+    <span asp-validation-for="Name"
+          class="text-danger"></span>
+
+</div>
+
+<div class="mb-3">
+
+    <label asp-for="Species"
+           class="form-label"></label>
+
+    <input asp-for="Species"
+           class="form-control"
+           placeholder="e.g. Cat, Dog, Rabbit" />
+
+    <span asp-validation-for="Species"
+          class="text-danger"></span>
+
+</div>
+
+<div class="mb-3">
+
+    <label asp-for="Breed"
+           class="form-label"></label>
+
+    <input asp-for="Breed"
+           class="form-control"
+           placeholder="Enter breed" />
+
+    <span asp-validation-for="Breed"
+          class="text-danger"></span>
+
+</div>
+
+<div class="mb-3">
+
+    <label asp-for="BirthDate"
+           class="form-label"></label>
+
+    <input asp-for="BirthDate"
+           type="date"
+           asp-format="{0:yyyy-MM-dd}"
+           max="@DateTime.Today.ToString("yyyy-MM-dd")"
+           class="form-control" />
+
+    <span asp-validation-for="BirthDate"
+          class="text-danger"></span>
+
+</div>
+
+<div class="mb-3">
+
+    <label asp-for="Weight"
+           class="form-label"></label>
+
+    <input asp-for="Weight"
+           type="number"
+           min="0.01"
+           max="2000"
+           step="0.01"
+           class="form-control"
+           placeholder="Enter weight in kg" />
+
+    <span asp-validation-for="Weight"
+          class="text-danger"></span>
+
+</div>
+
+<div class="mb-4">
+
+    <label asp-for="Gender"
+           class="form-label"></label>
+
+    <select asp-for="Gender"
+            class="form-select">
+
+        <option value="">Select gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Unknown">Unknown</option>
+
+    </select>
+
+    <span asp-validation-for="Gender"
+          class="text-danger"></span>
+
+</div>
