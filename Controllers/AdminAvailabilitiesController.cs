@@ -219,6 +219,13 @@ public class AdminAvailabilitiesController : Controller
         if (ModelState.IsValid)
         {
             await ValidateAvailabilityAsync(model, id);
+
+            if (ModelState.IsValid &&
+                !await PreservesAppointmentsAsync(availability, model))
+            {
+                ModelState.AddModelError(string.Empty,
+                    "This change would affect existing appointments.");
+            }
         }
 
         if (!ModelState.IsValid)
@@ -280,6 +287,8 @@ public class AdminAvailabilitiesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
         var availability = await _context.Availabilities
             .FirstOrDefaultAsync(a => a.Id == id);
 
@@ -290,17 +299,28 @@ public class AdminAvailabilitiesController : Controller
 
         var veterinarianId = availability.VeterinarianId;
 
+        if (!await PreservesAppointmentsAsync(availability, null))
+        {
+            TempData["ErrorMessage"] =
+                "This availability cannot be deleted because existing appointments would be affected.";
+            return RedirectToAction(nameof(Index), new { veterinarianId });
+        }
+
         try
         {
             _context.Availabilities.Remove(availability);
 
             await _context.SaveChangesAsync();
 
+            await transaction.CommitAsync();
+
             TempData["SuccessMessage"] =
                 "Availability deleted successfully.";
         }
         catch (DbUpdateException)
         {
+            await transaction.RollbackAsync();
+
             TempData["ErrorMessage"] =
                 "An error occurred while deleting availability.";
         }
@@ -309,6 +329,67 @@ public class AdminAvailabilitiesController : Controller
         {
             veterinarianId
         });
+    }
+
+    // Ensure appointments remain covered after an edit or deletion.
+    private async Task<bool> PreservesAppointmentsAsync(
+        Availability current, AvailabilityViewModel? replacement)
+    {
+        if (!current.IsActive)
+        {
+            return true;
+        }
+
+        var clinicNow = TimeZoneInfo.ConvertTimeFromUtc(
+            DateTime.UtcNow,
+            TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul"));
+
+        var appointments = await _context.Appointments
+            .AsNoTracking()
+            .Where(a => a.VeterinarianId == current.VeterinarianId &&
+                a.EndTime > clinicNow &&
+                (a.Status == AppointmentStatus.Pending ||
+                 a.Status == AppointmentStatus.Approved))
+            .ToListAsync();
+
+        var remaining = await _context.Availabilities
+            .AsNoTracking()
+            .Where(a => a.VeterinarianId == current.VeterinarianId &&
+                a.Id != current.Id && a.IsActive)
+            .ToListAsync();
+
+        if (replacement is { IsActive: true })
+        {
+            remaining.Add(new Availability
+            {
+                VeterinarianId = current.VeterinarianId,
+                DayOfWeek = replacement.DayOfWeek,
+                StartTime = replacement.StartTime,
+                EndTime = replacement.EndTime,
+                IsActive = true
+            });
+        }
+
+        foreach (var appointment in appointments)
+        {
+            var day = appointment.StartTime.DayOfWeek;
+            var start = TimeOnly.FromDateTime(appointment.StartTime);
+            var end = TimeOnly.FromDateTime(appointment.EndTime);
+
+            if (day != current.DayOfWeek ||
+                start < current.StartTime || end > current.EndTime)
+            {
+                continue;
+            }
+
+            if (!remaining.Any(a => a.DayOfWeek == day &&
+                a.StartTime <= start && a.EndTime >= end))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // Clinic hours and overlap validation

@@ -407,6 +407,44 @@ public async Task<IActionResult> AssignServices(
         .Where(vs => !selectedIds.Contains(vs.ServiceId))
         .ToList();
 
+    // Protect pending and approved appointments before removing services.
+    var removedServiceIds = assignmentsToRemove
+        .Select(vs => vs.ServiceId)
+        .ToList();
+
+    if (removedServiceIds.Count > 0)
+    {
+        var clinicNow = TimeZoneInfo.ConvertTimeFromUtc(
+            DateTime.UtcNow,
+            TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul"));
+
+        var affectedServiceIds = await _context.Appointments
+            .AsNoTracking()
+            .Where(a => a.VeterinarianId == id &&
+                removedServiceIds.Contains(a.ServiceId) &&
+                a.EndTime > clinicNow &&
+                (a.Status == AppointmentStatus.Pending ||
+                 a.Status == AppointmentStatus.Approved))
+            .Select(a => a.ServiceId)
+            .Distinct()
+            .ToListAsync();
+
+        if (affectedServiceIds.Count > 0)
+        {
+            var affectedNames = model.AvailableServices
+                .Where(s => affectedServiceIds.Contains(s.Id))
+                .Select(s => s.Name);
+
+            ModelState.AddModelError(
+                string.Empty,
+                "The following services cannot be removed because " +
+                "existing appointments would be affected: " +
+                string.Join(", ", affectedNames));
+
+            return View(model);
+        }
+    }
+
     _context.VeterinarianServices.RemoveRange(assignmentsToRemove);
 
     var assignmentsToAdd = selectedIds

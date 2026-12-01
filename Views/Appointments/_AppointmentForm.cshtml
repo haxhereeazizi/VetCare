@@ -1,0 +1,167 @@
+@model VetCare.ViewModels.AppointmentViewModel
+
+@{
+    var clinicNow = TimeZoneInfo.ConvertTimeFromUtc(
+        DateTime.UtcNow,
+        TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul"));
+}
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger mb-3"></div>
+
+@if (!Model.Pets.Any())
+{
+    <div class="alert alert-warning">
+        You must register a pet before booking an appointment.
+
+        <a asp-controller="Pets"
+           asp-action="Create">
+            Add Pet
+        </a>
+    </div>
+}
+
+<div class="mb-3">
+
+    <label asp-for="PetId"
+           class="form-label">Pet</label>
+
+    <select asp-for="PetId"
+            asp-items="Model.Pets"
+            class="form-select">
+
+        <option value="">Select pet</option>
+
+    </select>
+
+    <span asp-validation-for="PetId"
+          class="text-danger"></span>
+
+</div>
+
+<div class="mb-3">
+
+    <label asp-for="ServiceId"
+           class="form-label">Service</label>
+
+    <select asp-for="ServiceId"
+            asp-items="Model.Services"
+            class="form-select"
+            id="serviceSelect"
+            data-details-url="@Url.Action("GetServiceDetails", "Appointments")"
+            data-veterinarians-url="@Url.Action("GetVeterinarians", "Appointments")">
+
+        <option value="">Select service</option>
+
+    </select>
+
+    <span asp-validation-for="ServiceId"
+          class="text-danger"></span>
+
+</div>
+
+<div class="mb-3">
+
+    <label asp-for="VeterinarianId"
+           class="form-label">Veterinarian</label>
+
+    <select asp-for="VeterinarianId"
+            asp-items="Model.Veterinarians"
+            class="form-select"
+            id="veterinarianSelect">
+
+        <option value="">Select veterinarian</option>
+
+    </select>
+
+    <span asp-validation-for="VeterinarianId"
+          class="text-danger"></span>
+
+    <div id="veterinarianMessage"
+         class="form-text"></div>
+
+</div>
+
+<div class="row">
+
+    <div class="col-md-6 mb-3">
+
+        <label asp-for="AppointmentDate"
+               class="form-label"></label>
+
+        <input asp-for="AppointmentDate"
+               type="date"
+               asp-format="{0:yyyy-MM-dd}"
+               min="@clinicNow.ToString("yyyy-MM-dd")"
+               class="form-control" />
+
+        <span asp-validation-for="AppointmentDate"
+              class="text-danger"></span>
+
+    </div>
+
+    <div class="col-md-6 mb-3">
+
+        <label asp-for="StartTime"
+               class="form-label"></label>
+
+        <input asp-for="StartTime"
+               type="time"
+               asp-format="{0:HH:mm}"
+               id="startTimeInput"
+               class="form-control" />
+
+        <span asp-validation-for="StartTime"
+              class="text-danger"></span>
+
+    </div>
+
+</div>
+
+<div id="serviceInformation"
+     class="alert alert-info d-none">
+
+    <h6>Appointment Summary</h6>
+
+    <div class="d-flex justify-content-between mb-2">
+
+        <span>Estimated Price:</span>
+
+        <strong id="servicePrice">-</strong>
+
+    </div>
+
+    <div class="d-flex justify-content-between mb-2">
+
+        <span>Duration:</span>
+
+        <strong id="serviceDuration">-</strong>
+
+    </div>
+
+    <div class="d-flex justify-content-between">
+
+        <span>Estimated End Time:</span>
+
+        <strong id="estimatedEndTime">-</strong>
+
+    </div>
+
+</div>
+
+<div class="mb-4">
+
+    <label asp-for="Notes"
+           class="form-label"></label>
+
+    <textarea asp-for="Notes"
+              class="form-control"
+              rows="3"
+              maxlength="500"
+              placeholder="Additional information about your pet...">
+    </textarea>
+
+    <span asp-validation-for="Notes"
+          class="text-danger"></span>
+
+</div>

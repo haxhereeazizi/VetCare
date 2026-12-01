@@ -1,0 +1,90 @@
+@model VetCare.Models.Appointment
+
+@{
+    ViewData["Title"] = "Appointment Details";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h2 class="mb-4">
+                        Appointment Details
+                    </h2>
+
+                    <dl class="row">
+
+                        <dt class="col-sm-4">Appointment ID</dt>
+                        <dd class="col-sm-8">@Model.Id</dd>
+
+                        <dt class="col-sm-4">Pet</dt>
+                        <dd class="col-sm-8">@Model.Pet.Name</dd>
+
+                        <dt class="col-sm-4">Service</dt>
+                        <dd class="col-sm-8">@Model.Service.Name</dd>
+
+                        <dt class="col-sm-4">Veterinarian</dt>
+                        <dd class="col-sm-8">
+                            @Model.Veterinarian.User.FirstName
+                            @Model.Veterinarian.User.LastName
+                        </dd>
+
+                        <dt class="col-sm-4">Date</dt>
+                        <dd class="col-sm-8">
+                            @Model.StartTime.ToString("dd.MM.yyyy")
+                        </dd>
+
+                        <dt class="col-sm-4">Start Time</dt>
+                        <dd class="col-sm-8">
+                            @Model.StartTime.ToString("HH:mm")
+                        </dd>
+
+                        <dt class="col-sm-4">End Time</dt>
+                        <dd class="col-sm-8">
+                            @Model.EndTime.ToString("HH:mm")
+                        </dd>
+
+                        <dt class="col-sm-4">Duration</dt>
+                        <dd class="col-sm-8">
+                            @Model.DurationInMinutes minutes
+                        </dd>
+
+                        <dt class="col-sm-4">Price</dt>
+                        <dd class="col-sm-8">
+                            @Model.Price.ToString("N2") TL
+                        </dd>
+
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">@Model.Status</dd>
+
+                        <dt class="col-sm-4">Notes</dt>
+                        <dd class="col-sm-8">
+                            @(string.IsNullOrWhiteSpace(Model.Notes)
+                                ? "No notes"
+                                : Model.Notes)
+                        </dd>
+
+                    </dl>
+
+                    <hr />
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+                        Back to My Appointments
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

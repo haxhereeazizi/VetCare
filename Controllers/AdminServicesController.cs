@@ -18,46 +18,33 @@ public class AdminServicesController : Controller
         _context = context;
     }
 
-    // GET: AdminServices
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var services = await _context.Services
-            .AsNoTracking()
-            .OrderBy(s => s.Name)
-            .ToListAsync();
-
+        var services = await _context.Services.AsNoTracking()
+            .OrderBy(s => s.Name).ToListAsync();
         return View(services);
     }
 
-    // GET: AdminServices/Create
     [HttpGet]
     public IActionResult Create()
     {
         return View(new ServiceViewModel());
     }
 
-    // POST: AdminServices/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ServiceViewModel model)
     {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
+        if (!ModelState.IsValid) return View(model);
 
         var name = model.Name.Trim();
-
         var exists = await _context.Services
             .AnyAsync(s => s.Name.ToLower() == name.ToLower());
-
         if (exists)
         {
-            ModelState.AddModelError(
-                nameof(model.Name),
+            ModelState.AddModelError(nameof(model.Name),
                 "A service with this name already exists.");
-
             return View(model);
         }
 
@@ -69,40 +56,27 @@ public class AdminServicesController : Controller
             DurationInMinutes = model.DurationInMinutes,
             IsActive = model.IsActive
         };
-
         _context.Services.Add(service);
-
         try
         {
             await _context.SaveChangesAsync();
-
-            TempData["SuccessMessage"] =
-                "Service created successfully.";
-
+            TempData["SuccessMessage"] = "Service created successfully.";
             return RedirectToAction(nameof(Index));
         }
         catch (DbUpdateException)
         {
-            ModelState.AddModelError(
-                string.Empty,
+            ModelState.AddModelError(string.Empty,
                 "An error occurred while creating the service.");
-
             return View(model);
         }
     }
 
-    // GET: AdminServices/Edit/5
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
-        var service = await _context.Services
-            .AsNoTracking()
+        var service = await _context.Services.AsNoTracking()
             .FirstOrDefaultAsync(s => s.Id == id);
-
-        if (service == null)
-        {
-            return NotFound();
-        }
+        if (service == null) return NotFound();
 
         var model = new ServiceViewModel
         {
@@ -113,47 +87,50 @@ public class AdminServicesController : Controller
             DurationInMinutes = service.DurationInMinutes,
             IsActive = service.IsActive
         };
-
         return View(model);
     }
 
-    // POST: AdminServices/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(
-        int id, ServiceViewModel model)
+    public async Task<IActionResult> Edit(int id, ServiceViewModel model)
     {
-        if (id != model.Id)
-        {
-            return BadRequest();
-        }
+        if (id != model.Id) return BadRequest();
+        if (!ModelState.IsValid) return View(model);
 
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
 
         var service = await _context.Services
             .FirstOrDefaultAsync(s => s.Id == id);
-
-        if (service == null)
-        {
-            return NotFound();
-        }
+        if (service == null) return NotFound();
 
         var name = model.Name.Trim();
-
-        var exists = await _context.Services
-            .AnyAsync(s => s.Id != id &&
-                s.Name.ToLower() == name.ToLower());
-
+        var exists = await _context.Services.AnyAsync(s => s.Id != id &&
+            s.Name.ToLower() == name.ToLower());
         if (exists)
         {
-            ModelState.AddModelError(
-                nameof(model.Name),
+            ModelState.AddModelError(nameof(model.Name),
                 "A service with this name already exists.");
-
             return View(model);
+        }
+
+        // Protect existing pending and approved appointments.
+        if (service.IsActive && !model.IsActive)
+        {
+            var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+            var clinicNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
+
+            var hasActiveAppointments = await _context.Appointments
+                .AnyAsync(a => a.ServiceId == id && a.EndTime > clinicNow &&
+                    (a.Status == AppointmentStatus.Pending ||
+                     a.Status == AppointmentStatus.Approved));
+
+            if (hasActiveAppointments)
+            {
+                ModelState.AddModelError(string.Empty,
+                    "This service cannot be deactivated because existing appointments would be affected.");
+                return View(model);
+            }
         }
 
         service.Name = name;
@@ -165,98 +142,65 @@ public class AdminServicesController : Controller
         try
         {
             await _context.SaveChangesAsync();
-
-            TempData["SuccessMessage"] =
-                "Service updated successfully.";
-
+            await transaction.CommitAsync();
+            TempData["SuccessMessage"] = "Service updated successfully.";
             return RedirectToAction(nameof(Index));
         }
         catch (DbUpdateException)
         {
-            ModelState.AddModelError(
-                string.Empty,
+            await transaction.RollbackAsync();
+            ModelState.AddModelError(string.Empty,
                 "An error occurred while updating the service.");
-
             return View(model);
         }
     }
 
-    // GET: AdminServices/Delete/5
     [HttpGet]
     public async Task<IActionResult> Delete(int id)
     {
-        var service = await _context.Services
-            .AsNoTracking()
+        var service = await _context.Services.AsNoTracking()
             .FirstOrDefaultAsync(s => s.Id == id);
-
-        if (service == null)
-        {
-            return NotFound();
-        }
-
+        if (service == null) return NotFound();
         return View(service);
     }
 
-    // POST: AdminServices/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         await using var transaction =
             await _context.Database.BeginTransactionAsync();
+        var service = await _context.Services.FirstOrDefaultAsync(s => s.Id == id);
+        if (service == null) return NotFound();
 
-        var service = await _context.Services
-            .FirstOrDefaultAsync(s => s.Id == id);
-
-        if (service == null)
-        {
-            return NotFound();
-        }
-
-        var hasAppointments = await _context.Appointments
-            .AnyAsync(a => a.ServiceId == id);
-
+        var hasAppointments = await _context.Appointments.AnyAsync(a => a.ServiceId == id);
         if (hasAppointments)
         {
-            TempData["ErrorMessage"] =
-                "This service cannot be deleted because "
-                + "associated appointments exist. "
-                + "You can deactivate it instead.";
-
+            TempData["ErrorMessage"] = "This service cannot be deleted because "
+                + "associated appointments exist. You can deactivate it instead when no active appointments remain.";
             return RedirectToAction(nameof(Index));
         }
 
-        var isAssigned = await _context.VeterinarianServices
-            .AnyAsync(vs => vs.ServiceId == id);
-
+        var isAssigned = await _context.VeterinarianServices.AnyAsync(vs => vs.ServiceId == id);
         if (isAssigned)
         {
-            TempData["ErrorMessage"] =
-                "This service is assigned to veterinarians. "
+            TempData["ErrorMessage"] = "This service is assigned to veterinarians. "
                 + "Remove the assignments before deleting it.";
-
             return RedirectToAction(nameof(Index));
         }
 
         try
         {
             _context.Services.Remove(service);
-
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
-
-            TempData["SuccessMessage"] =
-                "Service deleted successfully.";
-
+            TempData["SuccessMessage"] = "Service deleted successfully.";
             return RedirectToAction(nameof(Index));
         }
         catch (DbUpdateException)
         {
             await transaction.RollbackAsync();
-
-            TempData["ErrorMessage"] =
-                "An error occurred while deleting the service.";
-
+            TempData["ErrorMessage"] = "An error occurred while deleting the service.";
             return RedirectToAction(nameof(Index));
         }
     }

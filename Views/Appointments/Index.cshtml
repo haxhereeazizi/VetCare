@@ -1,0 +1,190 @@
+@using VetCare.Models
+@model IEnumerable<VetCare.Models.Appointment>
+
+@{
+    ViewData["Title"] = "My Appointments";
+
+    var clinicNow = TimeZoneInfo.ConvertTimeFromUtc(
+        DateTime.UtcNow,
+        TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul"));
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
+
+        <h1>My Appointments</h1>
+
+        <a asp-action="Create"
+           class="btn btn-primary">
+            + Book Appointment
+        </a>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            You have not booked any appointments yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="table table-bordered
+                          table-hover align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Pet</th>
+                        <th>Service</th>
+                        <th>Veterinarian</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var appointment in Model)
+                    {
+                        var badgeClass =
+                            appointment.Status switch
+                            {
+                                AppointmentStatus.Pending
+                                    => "bg-warning text-dark",
+
+                                AppointmentStatus.Approved
+                                    => "bg-success",
+
+                                AppointmentStatus.Rejected
+                                    => "bg-danger",
+
+                                AppointmentStatus.Completed
+                                    => "bg-primary",
+
+                                AppointmentStatus.Cancelled
+                                    => "bg-secondary",
+
+                                _ => "bg-secondary"
+                            };
+
+                        var isFuture =
+                            appointment.StartTime > clinicNow;
+
+                        <tr>
+
+                            <td>@appointment.Id</td>
+
+                            <td>@appointment.Pet.Name</td>
+
+                            <td>@appointment.Service.Name</td>
+
+                            <td>
+                                @appointment.Veterinarian.User.FirstName
+                                @appointment.Veterinarian.User.LastName
+                            </td>
+
+                            <td>
+                                @appointment.StartTime.ToString("dd.MM.yyyy")
+                            </td>
+
+                            <td>
+                                @appointment.StartTime.ToString("HH:mm")
+                                -
+                                @appointment.EndTime.ToString("HH:mm")
+                            </td>
+
+                            <td>
+                                @appointment.Price.ToString("N2") TL
+                            </td>
+
+                            <td>
+                                <span class="badge @badgeClass">
+                                    @appointment.Status
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@appointment.Id"
+                                       class="btn btn-outline-primary btn-sm">
+                                        Details
+                                    </a>
+
+                                    @if (isFuture &&
+                                         appointment.Status ==
+                                         AppointmentStatus.Pending)
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@appointment.Id"
+                                           class="btn btn-outline-warning btn-sm">
+                                            Edit
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@appointment.Id"
+                                           class="btn btn-outline-danger btn-sm">
+                                            Delete
+                                        </a>
+                                    }
+
+                                    @if (isFuture &&
+                                        (appointment.Status ==
+                                         AppointmentStatus.Pending ||
+                                         appointment.Status ==
+                                         AppointmentStatus.Approved))
+                                    {
+                                        <a asp-action="Cancel"
+                                           asp-route-id="@appointment.Id"
+                                           class="btn btn-outline-secondary btn-sm">
+                                            Cancel
+                                        </a>
+                                    }
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+    <a asp-controller="PetOwner"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        Back to Dashboard
+    </a>
+
+</div>

@@ -1,0 +1,82 @@
+@model VetCare.Models.Appointment
+
+@{
+    ViewData["Title"] = "Cancel Appointment";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8 col-lg-6">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h2 class="mb-4">
+                        Cancel Appointment
+                    </h2>
+
+                    <div class="alert alert-warning">
+                        Are you sure you want to cancel
+                        this appointment?
+
+                        The appointment will remain
+                        in your history.
+                    </div>
+
+                    <dl class="row">
+
+                        <dt class="col-sm-4">Pet</dt>
+                        <dd class="col-sm-8">@Model.Pet.Name</dd>
+
+                        <dt class="col-sm-4">Service</dt>
+                        <dd class="col-sm-8">@Model.Service.Name</dd>
+
+                        <dt class="col-sm-4">Date</dt>
+                        <dd class="col-sm-8">
+                            @Model.StartTime.ToString("dd.MM.yyyy")
+                        </dd>
+
+                        <dt class="col-sm-4">Time</dt>
+                        <dd class="col-sm-8">
+                            @Model.StartTime.ToString("HH:mm")
+                            -
+                            @Model.EndTime.ToString("HH:mm")
+                        </dd>
+
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">@Model.Status</dd>
+
+                    </dl>
+
+                    <form asp-action="Cancel"
+                          asp-route-id="@Model.Id"
+                          method="post">
+
+                        <div class="d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-warning">
+                                Confirm Cancellation
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-secondary">
+                                Go Back
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

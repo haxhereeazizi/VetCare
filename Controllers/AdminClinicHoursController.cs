@@ -56,6 +56,7 @@ public class AdminClinicHoursController : Controller
                 model.Days.Add(new ClinicWorkingHourItemViewModel
                 {
                     DayOfWeek = day,
+
                     OpeningTime = day == DayOfWeek.Saturday
                         ? new TimeOnly(10, 0)
                         : new TimeOnly(9, 0),
@@ -96,6 +97,14 @@ public class AdminClinicHoursController : Controller
 
         await using var transaction =
             await _context.Database.BeginTransactionAsync();
+
+        // Protect existing appointments and availabilities
+        await ValidateScheduleChangesAsync(model);
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
 
         var existingHours = await _context.ClinicWorkingHours
             .ToDictionaryAsync(h => h.DayOfWeek);
@@ -143,6 +152,68 @@ public class AdminClinicHoursController : Controller
                 "An error occurred while saving working hours.");
 
             return View(model);
+        }
+    }
+
+    // Validate schedule changes
+    private async Task ValidateScheduleChangesAsync(
+        ClinicWorkingHoursViewModel model)
+    {
+        var clinicNow = TimeZoneInfo.ConvertTimeFromUtc(
+            DateTime.UtcNow,
+            TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul"));
+
+        var appointments = await _context.Appointments
+            .AsNoTracking()
+            .Where(a =>
+                a.EndTime > clinicNow &&
+                (a.Status == AppointmentStatus.Pending ||
+                 a.Status == AppointmentStatus.Approved))
+            .ToListAsync();
+
+        var availabilities = await _context.Availabilities
+            .AsNoTracking()
+            .Where(a => a.IsActive)
+            .ToListAsync();
+
+        foreach (var day in model.Days)
+        {
+            var dayAppointments = appointments
+                .Where(a =>
+                    a.StartTime.DayOfWeek == day.DayOfWeek);
+
+            var invalidAppointment = dayAppointments
+                .Any(a =>
+                    !day.IsOpen ||
+                    TimeOnly.FromDateTime(a.StartTime)
+                        < day.OpeningTime ||
+                    TimeOnly.FromDateTime(a.EndTime)
+                        > day.ClosingTime);
+
+            if (invalidAppointment)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    $"Working hours for {day.DayOfWeek} " +
+                    "cannot be changed because existing " +
+                    "appointments would be affected.");
+            }
+
+            var invalidAvailability = availabilities
+                .Any(a =>
+                    a.DayOfWeek == day.DayOfWeek &&
+                    (!day.IsOpen ||
+                     a.StartTime < day.OpeningTime ||
+                     a.EndTime > day.ClosingTime));
+
+            if (invalidAvailability)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    $"Working hours for {day.DayOfWeek} " +
+                    "conflict with active veterinarian availability. " +
+                    "Update veterinarian availability first.");
+            }
         }
     }
 }
