@@ -83,6 +83,67 @@
 
             </div>
 
+            @if (Model.Status == VetCare.Models.AppointmentStatus.Completed)
+            {
+                <div class="card shadow-sm mt-4">
+
+                    <div class="card-header bg-white">
+                        <strong>Medical Record</strong>
+                    </div>
+
+                    <div class="card-body">
+
+                        @if (Model.MedicalRecord != null)
+                        {
+                            <dl class="row mb-0">
+
+                                <dt class="col-sm-4">Diagnosis</dt>
+
+                                <dd class="col-sm-8 text-break"
+                                    style="white-space: pre-wrap;">@Model.MedicalRecord.Diagnosis</dd>
+
+                                <dt class="col-sm-4">Treatment</dt>
+
+                                <dd class="col-sm-8 text-break"
+                                    style="white-space: pre-wrap;">@(string.IsNullOrWhiteSpace(Model.MedicalRecord.Treatment)
+                                        ? "Not specified."
+                                        : Model.MedicalRecord.Treatment)</dd>
+
+                                <dt class="col-sm-4">Medical Notes</dt>
+
+                                <dd class="col-sm-8 text-break"
+                                    style="white-space: pre-wrap;">@(string.IsNullOrWhiteSpace(Model.MedicalRecord.Notes)
+                                        ? "No notes."
+                                        : Model.MedicalRecord.Notes)</dd>
+
+                                <dt class="col-sm-4">Veterinarian</dt>
+
+                                <dd class="col-sm-8">
+                                    @Model.Veterinarian.User.FirstName
+                                    @Model.Veterinarian.User.LastName
+                                </dd>
+
+                                <dt class="col-sm-4">Examination Date</dt>
+
+                                <dd class="col-sm-8">
+                                    @Model.StartTime.ToString("dd.MM.yyyy")
+                                </dd>
+
+                            </dl>
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0">
+                                No medical record is available
+                                for this appointment.
+                            </p>
+                        }
+
+                    </div>
+
+                </div>
+            }
+
         </div>
 
     </div>

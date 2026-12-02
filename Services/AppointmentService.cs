@@ -5,17 +5,23 @@ using VetCare.Data;
 using VetCare.DTOs;
 using VetCare.Models;
 using VetCare.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
+using VetCare.Constants;
 
 namespace VetCare.Services;
 
 public class AppointmentService : IAppointmentService
 {
-    private readonly ApplicationDbContext _context;
+   private readonly ApplicationDbContext _context;
+private readonly UserManager<ApplicationUser> _userManager;
 
-    public AppointmentService(ApplicationDbContext context)
-    {
-        _context = context;
-    }
+public AppointmentService(
+    ApplicationDbContext context,
+    UserManager<ApplicationUser> userManager)
+{
+    _context = context;
+    _userManager = userManager;
+}
 
     // CREATE
     public async Task<AppointmentResult> CreateAsync(
@@ -239,6 +245,289 @@ public class AppointmentService : IAppointmentService
     }
 
     // SHARED VALIDATION
+    // APPROVE
+public async Task<AppointmentResult> ApproveAsync(
+    string userId,
+    int appointmentId)
+{
+    return await ChangeAppointmentStatusAsync(
+        userId,
+        appointmentId,
+        AppointmentStatus.Approved);
+}
+
+// REJECT
+public async Task<AppointmentResult> RejectAsync(
+    string userId,
+    int appointmentId)
+{
+    return await ChangeAppointmentStatusAsync(
+        userId,
+        appointmentId,
+        AppointmentStatus.Rejected);
+}
+
+// SHARED STATUS MANAGEMENT
+private async Task<AppointmentResult> ChangeAppointmentStatusAsync(
+    string userId,
+    int appointmentId,
+    AppointmentStatus newStatus)
+{
+    await using var transaction =
+        await _context.Database.BeginTransactionAsync(
+            IsolationLevel.Serializable);
+
+    var appointment = await FindManageableAppointmentAsync(
+        userId,
+        appointmentId,
+        allowAdmin: true);
+
+    if (appointment == null)
+        return AppointmentResult.Fail(
+            "Appointment not found.");
+
+    if (appointment.Status != AppointmentStatus.Pending)
+        return AppointmentResult.Fail(
+            "Only pending appointments can be approved or rejected.");
+
+    if (newStatus != AppointmentStatus.Approved &&
+        newStatus != AppointmentStatus.Rejected)
+    {
+        return AppointmentResult.Fail(
+            "Invalid appointment status.");
+    }
+
+    if (newStatus == AppointmentStatus.Approved &&
+        appointment.StartTime <= GetClinicNow())
+    {
+        return AppointmentResult.Fail(
+            "Past or ongoing appointments cannot be approved.");
+    }
+
+    appointment.Status = newStatus;
+
+    try
+    {
+        await _context.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+
+        var message = newStatus == AppointmentStatus.Approved
+            ? "Appointment approved successfully."
+            : "Appointment rejected successfully.";
+
+        return AppointmentResult.Ok(
+            appointment.Id,
+            message);
+    }
+    catch (DbUpdateException)
+    {
+        await transaction.RollbackAsync();
+
+        _context.ChangeTracker.Clear();
+
+        return AppointmentResult.Fail(
+            "The appointment status could not be updated.");
+    }
+}
+
+// APPOINTMENT MANAGEMENT AUTHORIZATION
+private async Task<Appointment?> FindManageableAppointmentAsync(
+    string userId,
+    int appointmentId,
+    bool allowAdmin)
+{
+    if (string.IsNullOrWhiteSpace(userId))
+        return null;
+
+    var user = await _userManager.FindByIdAsync(userId);
+
+    if (user == null)
+        return null;
+
+    var query = _context.Appointments
+        .Include(a => a.Veterinarian)
+        .Include(a => a.MedicalRecord)
+        .AsQueryable();
+
+    if (allowAdmin &&
+        await _userManager.IsInRoleAsync(
+            user, RoleNames.Admin))
+    {
+        return await query.FirstOrDefaultAsync(a =>
+            a.Id == appointmentId);
+    }
+
+    if (!await _userManager.IsInRoleAsync(
+            user, RoleNames.Veterinarian))
+    {
+        return null;
+    }
+
+    return await query.FirstOrDefaultAsync(a =>
+        a.Id == appointmentId &&
+        a.Veterinarian.UserId == userId);
+}
+
+// COMPLETE APPOINTMENT
+public async Task<AppointmentResult> CompleteAsync(
+    string userId,
+    int appointmentId,
+    MedicalRecordRequest request)
+{
+    await using var transaction =
+        await _context.Database.BeginTransactionAsync(
+            IsolationLevel.Serializable);
+
+    var appointment = await FindManageableAppointmentAsync(
+        userId,
+        appointmentId,
+        allowAdmin: false);
+
+    if (appointment == null)
+        return AppointmentResult.Fail(
+            "Appointment not found.");
+
+    if (appointment.Status != AppointmentStatus.Approved)
+        return AppointmentResult.Fail(
+            "Only approved appointments can be completed.");
+
+    if (appointment.EndTime > GetClinicNow())
+        return AppointmentResult.Fail(
+            "The appointment has not ended yet.");
+
+    if (appointment.MedicalRecord != null)
+        return AppointmentResult.Fail(
+            "A medical record already exists.");
+
+    var validationError = ValidateMedicalRecord(request);
+
+    if (validationError != null)
+        return AppointmentResult.Fail(validationError);
+
+    var medicalRecord = new MedicalRecord
+    {
+        AppointmentId = appointment.Id,
+        Diagnosis = request.Diagnosis.Trim(),
+        Treatment = request.Treatment?.Trim(),
+        Notes = request.Notes?.Trim(),
+        CreatedAt = DateTime.UtcNow
+    };
+
+    try
+    {
+        _context.MedicalRecords.Add(medicalRecord);
+
+        appointment.Status = AppointmentStatus.Completed;
+
+        await _context.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+
+        return AppointmentResult.Ok(
+            appointment.Id,
+            "Appointment completed and medical record created successfully.");
+    }
+    catch (DbUpdateException)
+    {
+        await transaction.RollbackAsync();
+
+        _context.ChangeTracker.Clear();
+
+        return AppointmentResult.Fail(
+            "The appointment could not be completed.");
+    }
+}
+
+// UPDATE MEDICAL RECORD
+public async Task<AppointmentResult> UpdateMedicalRecordAsync(
+    string userId,
+    int appointmentId,
+    MedicalRecordRequest request)
+{
+    await using var transaction =
+        await _context.Database.BeginTransactionAsync(
+            IsolationLevel.Serializable);
+
+    var appointment = await FindManageableAppointmentAsync(
+        userId,
+        appointmentId,
+        allowAdmin: false);
+
+    if (appointment == null)
+        return AppointmentResult.Fail(
+            "Appointment not found.");
+
+    if (appointment.Status != AppointmentStatus.Completed)
+        return AppointmentResult.Fail(
+            "Only completed appointments have editable medical records.");
+
+    if (appointment.MedicalRecord == null)
+        return AppointmentResult.Fail(
+            "Medical record not found.");
+
+    var validationError = ValidateMedicalRecord(request);
+
+    if (validationError != null)
+        return AppointmentResult.Fail(validationError);
+
+    appointment.MedicalRecord.Diagnosis =
+        request.Diagnosis.Trim();
+
+    appointment.MedicalRecord.Treatment =
+        request.Treatment?.Trim();
+
+    appointment.MedicalRecord.Notes =
+        request.Notes?.Trim();
+
+    try
+    {
+        await _context.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+
+        return AppointmentResult.Ok(
+            appointment.Id,
+            "Medical record updated successfully.");
+    }
+    catch (DbUpdateException)
+    {
+        await transaction.RollbackAsync();
+
+        _context.ChangeTracker.Clear();
+
+        return AppointmentResult.Fail(
+            "The medical record could not be updated.");
+    }
+}
+
+// MEDICAL RECORD VALIDATION
+private static string? ValidateMedicalRecord(
+    MedicalRecordRequest request)
+{
+    if (request == null)
+        return "Medical record information is required.";
+
+    var validationResults = new List<ValidationResult>();
+
+    var isValid = Validator.TryValidateObject(
+        request,
+        new ValidationContext(request),
+        validationResults,
+        validateAllProperties: true);
+
+    if (!isValid)
+    {
+        return string.Join(
+            " ",
+            validationResults.Select(r => r.ErrorMessage));
+    }
+
+    if (string.IsNullOrWhiteSpace(request.Diagnosis))
+        return "Diagnosis is required.";
+
+    return null;
+}
     private async Task<(
         string? Error,
         Service? Service,

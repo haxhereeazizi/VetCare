@@ -377,20 +377,20 @@ public class AppointmentsController : Controller
     }
 
     // HELPER - Find appointment with ownership validation
-    private async Task<Appointment?> FindOwnedAppointmentAsync(
-        int id,
-        string ownerId)
-    {
-        return await _context.Appointments
-            .AsNoTracking()
-            .Include(a => a.Pet)
-            .Include(a => a.Service)
-            .Include(a => a.Veterinarian)
-                .ThenInclude(v => v.User)
-            .FirstOrDefaultAsync(a =>
-                a.Id == id &&
-                a.Pet.OwnerId == ownerId);
-    }
+   private async Task<Appointment?> FindOwnedAppointmentAsync(
+    int id, string ownerId)
+{
+    return await _context.Appointments
+        .AsNoTracking()
+        .Include(a => a.Pet)
+        .Include(a => a.Service)
+        .Include(a => a.Veterinarian)
+            .ThenInclude(v => v.User)
+        .Include(a => a.MedicalRecord)
+        .FirstOrDefaultAsync(a =>
+            a.Id == id &&
+            a.Pet.OwnerId == ownerId);
+}
 
     // HELPER - Populate dropdown lists
     private async Task LoadDropdownsAsync(

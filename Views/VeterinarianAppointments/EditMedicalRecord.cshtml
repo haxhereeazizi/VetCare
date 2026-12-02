@@ -1,0 +1,122 @@
+@model VetCare.ViewModels.MedicalRecordViewModel
+
+@{
+    ViewData["Title"] = "Edit Medical Record";
+}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="mb-4">
+
+                <h2>Edit Medical Record</h2>
+
+                <p class="text-muted">
+                    Update the patient's existing medical record.
+                </p>
+
+            </div>
+
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-header bg-white">
+                    <strong>Appointment Information</strong>
+                </div>
+
+                <div class="card-body">
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4">Appointment ID</dt>
+                        <dd class="col-sm-8">
+                            @Model.AppointmentId
+                        </dd>
+
+                        <dt class="col-sm-4">Pet</dt>
+                        <dd class="col-sm-8">
+                            @Model.PetName
+                        </dd>
+
+                        <dt class="col-sm-4">Service</dt>
+                        <dd class="col-sm-8">
+                            @Model.ServiceName
+                        </dd>
+
+                        <dt class="col-sm-4">Date</dt>
+                        <dd class="col-sm-8">
+                            @Model.AppointmentStartTime.ToString("dd.MM.yyyy")
+                        </dd>
+
+                        <dt class="col-sm-4">Time</dt>
+                        <dd class="col-sm-8">
+                            @Model.AppointmentStartTime.ToString("HH:mm")
+                            -
+                            @Model.AppointmentEndTime.ToString("HH:mm")
+                        </dd>
+
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-success">
+                                Completed
+                            </span>
+                        </dd>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+            <div class="alert alert-info">
+                Updating the medical record will not change
+                the appointment status.
+            </div>
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-white">
+                    <strong>Medical Record</strong>
+                </div>
+
+                <div class="card-body">
+
+                    <form asp-action="EditMedicalRecord"
+                          asp-route-id="@Model.AppointmentId"
+                          method="post">
+
+                        <partial name="_MedicalRecordForm"
+                                 model="Model" />
+
+                        <div class="d-flex gap-2 mt-4">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Save Changes
+                            </button>
+
+                            <a asp-action="Details"
+                               asp-route-id="@Model.AppointmentId"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

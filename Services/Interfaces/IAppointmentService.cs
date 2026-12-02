@@ -20,4 +20,24 @@ public interface IAppointmentService
     Task<AppointmentResult> DeleteAsync(
         string ownerId,
         int appointmentId);
+
+    // Appointment management
+    Task<AppointmentResult> ApproveAsync(
+        string userId,
+        int appointmentId);
+
+    Task<AppointmentResult> RejectAsync(
+        string userId,
+        int appointmentId);
+
+    Task<AppointmentResult> CompleteAsync(
+        string userId,
+        int appointmentId,
+        MedicalRecordRequest request);
+
+    // Medical record management
+    Task<AppointmentResult> UpdateMedicalRecordAsync(
+        string userId,
+        int appointmentId,
+        MedicalRecordRequest request);
 }

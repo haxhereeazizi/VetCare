@@ -1,11 +1,11 @@
-
-
 @{
     ViewData["Title"] = "Veterinarian Dashboard";
 }
 
 <div class="container mt-4">
+
     <h1>Veterinarian Dashboard</h1>
+
     <p class="text-muted">
         Manage your appointments and patient records.
     </p>
@@ -13,4 +13,36 @@
     <div class="alert alert-info">
         You are logged in as a Veterinarian.
     </div>
+
+    <div class="row mt-4">
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        My Appointments
+                    </h5>
+
+                    <p class="card-text">
+                        View and manage your assigned appointments,
+                        and review patient medical records.
+                    </p>
+
+                    <a asp-controller="VeterinarianAppointments"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Manage Appointments
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>

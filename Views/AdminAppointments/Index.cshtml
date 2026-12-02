@@ -1,0 +1,213 @@
+@using VetCare.Models
+@model IEnumerable<Appointment>
+
+@{
+    ViewData["Title"] = "Appointment Management";
+
+    var selectedStatus =
+        (AppointmentStatus?)ViewBag.SelectedStatus;
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
+
+        <div>
+            <h2>Appointment Management</h2>
+            <p class="text-muted mb-0">
+                View and manage clinic appointments.
+            </p>
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <form asp-action="Index"
+                  method="get"
+                  class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+
+                    <label class="form-label">
+                        Filter by Status
+                    </label>
+
+                    <select name="status"
+                            class="form-select">
+
+                        <option value="">
+                            All Appointments
+                        </option>
+
+                        @foreach (var status in
+                            Enum.GetValues<AppointmentStatus>())
+                        {
+                            <option value="@status"
+                                    selected="@(selectedStatus == status)">
+                                @status
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-auto">
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Filter
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No appointments found.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+
+            <div class="card-header bg-white">
+                <strong>
+                    Appointments (@Model.Count())
+                </strong>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover
+                              align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Pet</th>
+                            <th>Owner</th>
+                            <th>Service</th>
+                            <th>Veterinarian</th>
+                            <th>Date & Time</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model)
+                        {
+                            var badgeClass = item.Status switch
+                            {
+                                AppointmentStatus.Pending
+                                    => "bg-warning text-dark",
+
+                                AppointmentStatus.Approved
+                                    => "bg-primary",
+
+                                AppointmentStatus.Rejected
+                                    => "bg-danger",
+
+                                AppointmentStatus.Completed
+                                    => "bg-success",
+
+                                AppointmentStatus.Cancelled
+                                    => "bg-secondary",
+
+                                _ => "bg-dark"
+                            };
+
+                            <tr>
+
+                                <td>@item.Id</td>
+
+                                <td>@item.Pet.Name</td>
+
+                                <td>
+                                    @item.Pet.Owner.FirstName
+                                    @item.Pet.Owner.LastName
+                                </td>
+
+                                <td>@item.Service.Name</td>
+
+                                <td>
+                                    @item.Veterinarian.User.FirstName
+                                    @item.Veterinarian.User.LastName
+                                </td>
+
+                                <td>
+                                    @item.StartTime.ToString("dd.MM.yyyy")
+                                    <br />
+                                    <small class="text-muted">
+                                        @item.StartTime.ToString("HH:mm")
+                                        -
+                                        @item.EndTime.ToString("HH:mm")
+                                    </small>
+                                </td>
+
+                                <td>
+                                    @item.Price.ToString("N2") TL
+                                </td>
+
+                                <td>
+                                    <span class="badge @badgeClass">
+                                        @item.Status
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-sm
+                                              btn-outline-primary">
+                                        Details
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    }
+
+</div>

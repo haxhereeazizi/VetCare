@@ -1,0 +1,293 @@
+@using VetCare.Models
+@model Appointment
+
+@{
+    ViewData["Title"] = "Appointment Details";
+
+    var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
+        "Europe/Istanbul");
+
+    var clinicNow = TimeZoneInfo.ConvertTimeFromUtc(
+        DateTime.UtcNow, timeZone);
+
+    var canApprove =
+        Model.Status == AppointmentStatus.Pending &&
+        Model.StartTime > clinicNow;
+
+    var canReject =
+        Model.Status == AppointmentStatus.Pending;
+
+    var badgeClass = Model.Status switch
+    {
+        AppointmentStatus.Pending => "bg-warning text-dark",
+        AppointmentStatus.Approved => "bg-primary",
+        AppointmentStatus.Rejected => "bg-danger",
+        AppointmentStatus.Completed => "bg-success",
+        AppointmentStatus.Cancelled => "bg-secondary",
+        _ => "bg-dark"
+    };
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
+
+        <div>
+            <h2>Appointment Details</h2>
+
+            <p class="text-muted mb-0">
+                Appointment #@Model.Id
+            </p>
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Appointments
+        </a>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="row g-4">
+
+        <!-- Appointment Information -->
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-header bg-white">
+                    <strong>Appointment Information</strong>
+                </div>
+
+                <div class="card-body">
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4">Appointment ID</dt>
+                        <dd class="col-sm-8">@Model.Id</dd>
+
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge @badgeClass">
+                                @Model.Status
+                            </span>
+                        </dd>
+
+                        <dt class="col-sm-4">Service</dt>
+                        <dd class="col-sm-8">
+                            @Model.Service.Name
+                        </dd>
+
+                        <dt class="col-sm-4">Veterinarian</dt>
+                        <dd class="col-sm-8">
+                            @Model.Veterinarian.User.FirstName
+                            @Model.Veterinarian.User.LastName
+                        </dd>
+
+                        <dt class="col-sm-4">Date</dt>
+                        <dd class="col-sm-8">
+                            @Model.StartTime.ToString("dd.MM.yyyy")
+                        </dd>
+
+                        <dt class="col-sm-4">Start Time</dt>
+                        <dd class="col-sm-8">
+                            @Model.StartTime.ToString("HH:mm")
+                        </dd>
+
+                        <dt class="col-sm-4">End Time</dt>
+                        <dd class="col-sm-8">
+                            @Model.EndTime.ToString("HH:mm")
+                        </dd>
+
+                        <dt class="col-sm-4">Duration</dt>
+                        <dd class="col-sm-8">
+                            @Model.DurationInMinutes minutes
+                        </dd>
+
+                        <dt class="col-sm-4">Price</dt>
+                        <dd class="col-sm-8">
+                            @Model.Price.ToString("N2") TL
+                        </dd>
+
+                        <dt class="col-sm-4">Owner Notes</dt>
+                        <dd class="col-sm-8 text-break"
+                            style="white-space: pre-wrap;">@(string.IsNullOrWhiteSpace(Model.Notes)
+                                ? "No notes."
+                                : Model.Notes)</dd>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+            <!-- Medical Record -->
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-white">
+                    <strong>Medical Record</strong>
+                </div>
+
+                <div class="card-body">
+
+                    @if (Model.MedicalRecord != null)
+                    {
+                        <dl class="row mb-0">
+
+                            <dt class="col-sm-4">Diagnosis</dt>
+                            <dd class="col-sm-8 text-break"
+                                style="white-space: pre-wrap;">@Model.MedicalRecord.Diagnosis</dd>
+
+                            <dt class="col-sm-4">Treatment</dt>
+                            <dd class="col-sm-8 text-break"
+                                style="white-space: pre-wrap;">@(string.IsNullOrWhiteSpace(
+                                    Model.MedicalRecord.Treatment)
+                                    ? "Not specified."
+                                    : Model.MedicalRecord.Treatment)</dd>
+
+                            <dt class="col-sm-4">Medical Notes</dt>
+                            <dd class="col-sm-8 text-break"
+                                style="white-space: pre-wrap;">@(string.IsNullOrWhiteSpace(
+                                    Model.MedicalRecord.Notes)
+                                    ? "No notes."
+                                    : Model.MedicalRecord.Notes)</dd>
+
+                            <dt class="col-sm-4">Created At</dt>
+                            <dd class="col-sm-8">
+                                @TimeZoneInfo.ConvertTimeFromUtc(
+                                    DateTime.SpecifyKind(
+                                        Model.MedicalRecord.CreatedAt,
+                                        DateTimeKind.Utc),
+                                    timeZone).ToString("dd.MM.yyyy HH:mm")
+                            </dd>
+
+                        </dl>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">
+                            No medical record is available
+                            for this appointment.
+                        </p>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+
+            <!-- Pet Information -->
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-header bg-white">
+                    <strong>Pet Information</strong>
+                </div>
+
+                <div class="card-body">
+
+                    <h5>@Model.Pet.Name</h5>
+
+                    <p class="text-muted">
+                        @Model.Pet.Species - @Model.Pet.Breed
+                    </p>
+
+                    <hr />
+
+                    <strong>Owner</strong>
+
+                    <p class="mb-1">
+                        @Model.Pet.Owner.FirstName
+                        @Model.Pet.Owner.LastName
+                    </p>
+
+                    <p class="text-muted text-break mb-0">
+                        @Model.Pet.Owner.Email
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Management Actions -->
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-white">
+                    <strong>Management Actions</strong>
+                </div>
+
+                <div class="card-body">
+
+                    @if (canApprove)
+                    {
+                        <form asp-action="Approve"
+                              asp-route-id="@Model.Id"
+                              method="post"
+                              class="mb-3"
+                              onsubmit="return confirm('Approve this appointment?');">
+
+                            <button type="submit"
+                                    class="btn btn-success w-100">
+                                Approve Appointment
+                            </button>
+
+                        </form>
+                    }
+
+                    @if (canReject)
+                    {
+                        <form asp-action="Reject"
+                              asp-route-id="@Model.Id"
+                              method="post"
+                              onsubmit="return confirm('Reject this appointment?');">
+
+                            <button type="submit"
+                                    class="btn btn-danger w-100">
+                                Reject Appointment
+                            </button>
+
+                        </form>
+                    }
+
+                    @if (canReject && !canApprove)
+                    {
+                        <div class="alert alert-warning mt-3 mb-0">
+                            Past or ongoing appointments
+                            cannot be approved.
+                        </div>
+                    }
+
+                    @if (!canApprove && !canReject)
+                    {
+                        <p class="text-muted mb-0">
+                            No management actions are available
+                            for this appointment.
+                        </p>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

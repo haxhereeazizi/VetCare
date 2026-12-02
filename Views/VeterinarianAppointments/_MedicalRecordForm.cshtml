@@ -1,0 +1,76 @@
+@model VetCare.ViewModels.MedicalRecordViewModel
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger mb-3">
+</div>
+
+<input asp-for="AppointmentId" type="hidden" />
+
+<div class="mb-3">
+
+    <label asp-for="Diagnosis" class="form-label">
+        Diagnosis <span class="text-danger">*</span>
+    </label>
+
+    <textarea asp-for="Diagnosis"
+              class="form-control"
+              rows="3"
+              maxlength="500"
+              placeholder="Enter the patient's diagnosis...">
+    </textarea>
+
+    <span asp-validation-for="Diagnosis"
+          class="text-danger">
+    </span>
+
+    <div class="form-text">
+        Required. Maximum 500 characters.
+    </div>
+
+</div>
+
+<div class="mb-3">
+
+    <label asp-for="Treatment" class="form-label">
+        Treatment
+    </label>
+
+    <textarea asp-for="Treatment"
+              class="form-control"
+              rows="4"
+              maxlength="1000"
+              placeholder="Enter the treatment provided...">
+    </textarea>
+
+    <span asp-validation-for="Treatment"
+          class="text-danger">
+    </span>
+
+    <div class="form-text">
+        Optional. Maximum 1000 characters.
+    </div>
+
+</div>
+
+<div class="mb-3">
+
+    <label asp-for="Notes" class="form-label">
+        Medical Notes
+    </label>
+
+    <textarea asp-for="Notes"
+              class="form-control"
+              rows="4"
+              maxlength="1000"
+              placeholder="Enter additional medical notes...">
+    </textarea>
+
+    <span asp-validation-for="Notes"
+          class="text-danger">
+    </span>
+
+    <div class="form-text">
+        Optional. Maximum 1000 characters.
+    </div>
+
+</div>
