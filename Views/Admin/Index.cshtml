@@ -16,6 +16,7 @@
 
     <div class="row mt-4">
 
+        <!-- Veterinarian Management -->
         <div class="col-md-4 mb-3">
 
             <div class="card shadow-sm h-100">
@@ -43,6 +44,7 @@
 
         </div>
 
+        <!-- Service Management -->
         <div class="col-md-4 mb-3">
 
             <div class="card shadow-sm h-100">
@@ -69,6 +71,7 @@
 
         </div>
 
+        <!-- Clinic Working Hours -->
         <div class="col-md-4 mb-3">
 
             <div class="card shadow-sm h-100">
@@ -95,6 +98,7 @@
 
         </div>
 
+        <!-- Appointment Management -->
         <div class="col-md-4 mb-3">
 
             <div class="card shadow-sm h-100">
@@ -114,6 +118,34 @@
                        asp-action="Index"
                        class="btn btn-primary">
                         Manage Appointments
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Vaccination Management -->
+        <div class="col-md-4 mb-3">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        Vaccination Management
+                    </h5>
+
+                    <p class="card-text">
+                        Monitor vaccination records and
+                        upcoming vaccination schedules.
+                    </p>
+
+                    <a asp-controller="AdminVaccinations"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Manage Vaccinations
                     </a>
 
                 </div>

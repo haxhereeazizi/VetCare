@@ -1,0 +1,103 @@
+@model VetCare.ViewModels.VaccinationViewModel
+
+@{
+    var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+
+    var today = TimeZoneInfo.ConvertTimeFromUtc(
+        DateTime.UtcNow, timeZone).ToString("yyyy-MM-dd");
+}
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger mb-3"></div>
+
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="PetId" class="form-label"></label>
+
+    @if (Model.Id == 0)
+    {
+        <select asp-for="PetId"
+                asp-items="Model.Pets"
+                class="form-select">
+            <option value="">-- Select Pet --</option>
+        </select>
+    }
+    else
+    {
+        <input type="hidden" asp-for="PetId" />
+
+        <select class="form-select" disabled>
+            @foreach (var pet in Model.Pets)
+            {
+                if (pet.Value == Model.PetId.ToString())
+                {
+                    <option selected value="@pet.Value">
+                        @pet.Text
+                    </option>
+                }
+            }
+        </select>
+
+        <small class="text-muted">
+            The pet cannot be changed after creation.
+        </small>
+    }
+
+    <span asp-validation-for="PetId"
+          class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="VaccineName" class="form-label"></label>
+
+    <input asp-for="VaccineName"
+           class="form-control"
+           maxlength="100"
+           placeholder="e.g. Rabies Vaccine" />
+
+    <span asp-validation-for="VaccineName"
+          class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="VaccinationDate"
+           class="form-label"></label>
+
+    <input asp-for="VaccinationDate"
+           type="date"
+           max="@today"
+           class="form-control" />
+
+    <span asp-validation-for="VaccinationDate"
+          class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="NextVaccinationDate"
+           class="form-label"></label>
+
+    <input asp-for="NextVaccinationDate"
+           type="date"
+           class="form-control" />
+
+    <small class="text-muted">
+        Leave empty if no follow-up vaccination is required.
+    </small>
+
+    <span asp-validation-for="NextVaccinationDate"
+          class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Notes" class="form-label"></label>
+
+    <textarea asp-for="Notes"
+              class="form-control"
+              rows="4"
+              maxlength="500"
+              placeholder="Additional vaccination notes"></textarea>
+
+    <span asp-validation-for="Notes"
+          class="text-danger"></span>
+</div>

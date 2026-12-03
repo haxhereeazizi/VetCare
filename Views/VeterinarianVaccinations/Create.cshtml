@@ -1,0 +1,64 @@
+@model VetCare.ViewModels.VaccinationViewModel
+
+@{
+    ViewData["Title"] = "Create Vaccination";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <h2>Create Vaccination Record</h2>
+
+            <p class="text-muted">
+                Record a vaccination administered to a pet.
+            </p>
+
+            @if (Model.Pets.Count == 0)
+            {
+                <div class="alert alert-warning">
+                    You do not have any eligible pets.
+                    A completed appointment is required
+                    before creating a vaccination record.
+                </div>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Back to Vaccinations
+                </a>
+            }
+            else
+            {
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+
+                        <form asp-action="Create" method="post">
+
+                            <partial name="_VaccinationForm"
+                                     model="Model" />
+
+                            <div class="d-flex gap-2 mt-4">
+                                <button type="submit"
+                                        class="btn btn-primary">
+                                    Save Vaccination
+                                </button>
+
+                                <a asp-action="Index"
+                                   class="btn btn-secondary">
+                                    Cancel
+                                </a>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

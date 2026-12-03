@@ -1,0 +1,193 @@
+@model VetCare.Models.Vaccination
+
+@{
+    ViewData["Title"] = "Vaccination Details";
+
+    var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
+        "Europe/Istanbul");
+
+    var today = TimeZoneInfo.ConvertTimeFromUtc(
+        DateTime.UtcNow, timeZone).Date;
+}
+
+<div class="container mt-4">
+
+    <h2>Vaccination Details</h2>
+
+    <p class="text-muted">
+        View vaccination and patient information.
+    </p>
+
+    <div class="row">
+
+        <!-- Vaccination Information -->
+        <div class="col-lg-8 mb-3">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-header bg-primary text-white">
+                    Vaccination Information
+                </div>
+
+                <div class="card-body p-4">
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4">Record ID</dt>
+                        <dd class="col-sm-8">@Model.Id</dd>
+
+                        <dt class="col-sm-4">Vaccine Name</dt>
+                        <dd class="col-sm-8">@Model.VaccineName</dd>
+
+                        <dt class="col-sm-4">Vaccination Date</dt>
+                        <dd class="col-sm-8">
+                            @Model.VaccinationDate.ToString("dd.MM.yyyy")
+                        </dd>
+
+                        <dt class="col-sm-4">Next Vaccination</dt>
+                        <dd class="col-sm-8">
+                            @(Model.NextVaccinationDate?.ToString("dd.MM.yyyy") ?? "Not scheduled")
+                        </dd>
+
+                        <dt class="col-sm-4">Schedule Status</dt>
+                        <dd class="col-sm-8">
+
+                            @if (!Model.NextVaccinationDate.HasValue)
+                            {
+                                <span class="badge bg-secondary">
+                                    Not Scheduled
+                                </span>
+                            }
+                            else if (Model.NextVaccinationDate.Value.Date < today)
+                            {
+                                <span class="badge bg-danger">
+                                    Overdue
+                                </span>
+                            }
+                            else if (Model.NextVaccinationDate.Value.Date == today)
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Due Today
+                                </span>
+                            }
+                            else if (Model.NextVaccinationDate.Value.Date <= today.AddDays(30))
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Upcoming
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">
+                                    Scheduled
+                                </span>
+                            }
+
+                        </dd>
+
+                        <dt class="col-sm-4">Notes</dt>
+
+                        <dd class="col-sm-8 text-break"
+                            style="white-space: pre-wrap;">@(string.IsNullOrWhiteSpace(Model.Notes) ? "No notes provided." : Model.Notes)</dd>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <!-- Pet Information -->
+            <div class="card shadow-sm mb-3">
+
+                <div class="card-header">
+                    Pet Information
+                </div>
+
+                <div class="card-body">
+
+                    <p>
+                        <strong>Name:</strong>
+                        @Model.Pet.Name
+                    </p>
+
+                    <p>
+                        <strong>Species:</strong>
+                        @Model.Pet.Species
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Breed:</strong>
+                        @Model.Pet.Breed
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Owner Information -->
+            <div class="card shadow-sm mb-3">
+
+                <div class="card-header">
+                    Owner Information
+                </div>
+
+                <div class="card-body">
+
+                    <p>
+                        <strong>Name:</strong>
+                        @Model.Pet.Owner.FirstName
+                        @Model.Pet.Owner.LastName
+                    </p>
+
+                    <p class="mb-0 text-break">
+                        <strong>Email:</strong>
+                        @Model.Pet.Owner.Email
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Veterinarian Information -->
+            <div class="card shadow-sm mb-3">
+
+                <div class="card-header">
+                    Veterinarian Information
+                </div>
+
+                <div class="card-body">
+
+                    <p>
+                        <strong>Name:</strong>
+                        @Model.Veterinarian.User.FirstName
+                        @Model.Veterinarian.User.LastName
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Specialization:</strong>
+                        @Model.Veterinarian.Specialization
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="alert alert-info mt-3">
+        This record is read-only for administrators.
+        Only the responsible veterinarian can modify it.
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Back to Vaccination Management
+    </a>
+
+</div>

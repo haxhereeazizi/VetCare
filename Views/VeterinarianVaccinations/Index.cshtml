@@ -1,0 +1,173 @@
+@model IEnumerable<VetCare.Models.Vaccination>
+
+@{
+    ViewData["Title"] = "My Vaccinations";
+
+    var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+
+    var today = TimeZoneInfo.ConvertTimeFromUtc(
+        DateTime.UtcNow, timeZone).Date;
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-2 mb-3">
+
+        <div>
+            <h2>My Vaccinations</h2>
+
+            <p class="text-muted mb-0">
+                Manage vaccination records and follow-up dates.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            + Add Vaccination
+        </a>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No vaccination records found.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+
+                <table class="table table-hover
+                              align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Pet</th>
+                            <th>Owner</th>
+                            <th>Vaccine</th>
+                            <th>Vaccination Date</th>
+                            <th>Next Vaccination</th>
+                            <th>Schedule Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.Pet.Name</strong>
+
+                                    <div class="small text-muted">
+                                        @item.Pet.Species
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @item.Pet.Owner.FirstName
+                                    @item.Pet.Owner.LastName
+                                </td>
+
+                                <td>@item.VaccineName</td>
+
+                                <td>
+                                    @item.VaccinationDate.ToString("dd.MM.yyyy")
+                                </td>
+
+                                <td>
+                                    @(item.NextVaccinationDate?
+                                        .ToString("dd.MM.yyyy") ?? "Not scheduled")
+                                </td>
+
+                                <td>
+                                    @if (!item.NextVaccinationDate.HasValue)
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Not Scheduled
+                                        </span>
+                                    }
+                                    else if (item.NextVaccinationDate.Value.Date < today)
+                                    {
+                                        <span class="badge bg-danger">
+                                            Overdue
+                                        </span>
+                                    }
+                                    else if (item.NextVaccinationDate.Value.Date == today)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Due Today
+                                        </span>
+                                    }
+                                    else if (item.NextVaccinationDate.Value.Date <= today.AddDays(30))
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Upcoming
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            Scheduled
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-info">
+                                            Details
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Edit
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-danger">
+                                            Delete
+                                        </a>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+    }
+
+    <div class="mt-3">
+        <a asp-controller="Veterinarian"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+</div>
