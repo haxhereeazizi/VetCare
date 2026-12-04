@@ -1,13 +1,16 @@
-@model VetCare.Models.Vaccination
+@model VetCare.DTOs.VaccinationDto
 
 @{
     ViewData["Title"] = "Vaccination Details";
 
-    var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
-        "Europe/Istanbul");
-
-    var today = TimeZoneInfo.ConvertTimeFromUtc(
-        DateTime.UtcNow, timeZone).Date;
+    var badgeClass = Model.ScheduleStatus switch
+    {
+        "Overdue" => "bg-danger",
+        "Due Today" => "bg-warning text-dark",
+        "Upcoming" => "bg-warning text-dark",
+        "Scheduled" => "bg-success",
+        _ => "bg-secondary"
+    };
 }
 
 <div class="container mt-4">
@@ -29,7 +32,9 @@
                     <dl class="row mb-0">
 
                         <dt class="col-sm-4">Vaccine Name</dt>
-                        <dd class="col-sm-8">@Model.VaccineName</dd>
+                        <dd class="col-sm-8">
+                            @Model.VaccineName
+                        </dd>
 
                         <dt class="col-sm-4">Vaccination Date</dt>
                         <dd class="col-sm-8">
@@ -45,43 +50,15 @@
                         <dt class="col-sm-4">Schedule Status</dt>
                         <dd class="col-sm-8">
 
-                            @if (!Model.NextVaccinationDate.HasValue)
-                            {
-                                <span class="badge bg-secondary">
-                                    Not Scheduled
-                                </span>
-                            }
-                            else if (Model.NextVaccinationDate.Value.Date < today)
-                            {
-                                <span class="badge bg-danger">
-                                    Overdue
-                                </span>
-                            }
-                            else if (Model.NextVaccinationDate.Value.Date == today)
-                            {
-                                <span class="badge bg-warning text-dark">
-                                    Due Today
-                                </span>
-                            }
-                            else if (Model.NextVaccinationDate.Value.Date <= today.AddDays(30))
-                            {
-                                <span class="badge bg-warning text-dark">
-                                    Upcoming
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-success">
-                                    Scheduled
-                                </span>
-                            }
+                            <span class="badge @badgeClass">
+                                @Model.ScheduleStatus
+                            </span>
 
                         </dd>
 
                         <dt class="col-sm-4">Veterinarian</dt>
                         <dd class="col-sm-8">
-                            @Model.Veterinarian.User.FirstName
-                            @Model.Veterinarian.User.LastName
+                            @Model.VeterinarianName
                         </dd>
 
                         <dt class="col-sm-4">Notes</dt>
@@ -106,13 +83,19 @@
                     <dl class="row mb-0">
 
                         <dt class="col-sm-4">Pet Name</dt>
-                        <dd class="col-sm-8">@Model.Pet.Name</dd>
+                        <dd class="col-sm-8">
+                            @Model.PetName
+                        </dd>
 
                         <dt class="col-sm-4">Species</dt>
-                        <dd class="col-sm-8">@Model.Pet.Species</dd>
+                        <dd class="col-sm-8">
+                            @Model.PetSpecies
+                        </dd>
 
                         <dt class="col-sm-4">Breed</dt>
-                        <dd class="col-sm-8">@Model.Pet.Breed</dd>
+                        <dd class="col-sm-8">
+                            @Model.PetBreed
+                        </dd>
 
                     </dl>
 

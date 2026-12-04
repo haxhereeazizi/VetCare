@@ -49,7 +49,8 @@
             class="form-select"
             id="serviceSelect"
             data-details-url="@Url.Action("GetServiceDetails", "Appointments")"
-            data-veterinarians-url="@Url.Action("GetVeterinarians", "Appointments")">
+            data-veterinarians-url="@Url.Action("GetVeterinarians", "Appointments")"
+            data-slots-url="@Url.Content("~/api/appointments/available-slots")">
 
         <option value="">Select service</option>
 
@@ -82,38 +83,66 @@
 
 </div>
 
-<div class="row">
+<div class="mb-3">
 
-    <div class="col-md-6 mb-3">
+    <label asp-for="AppointmentDate"
+           class="form-label"></label>
 
-        <label asp-for="AppointmentDate"
-               class="form-label"></label>
+    <input asp-for="AppointmentDate"
+           type="date"
+           asp-format="{0:yyyy-MM-dd}"
+           min="@clinicNow.ToString("yyyy-MM-dd")"
+           id="appointmentDateInput"
+           class="form-control" />
 
-        <input asp-for="AppointmentDate"
-               type="date"
-               asp-format="{0:yyyy-MM-dd}"
-               min="@clinicNow.ToString("yyyy-MM-dd")"
-               class="form-control" />
+    <span asp-validation-for="AppointmentDate"
+          class="text-danger"></span>
 
-        <span asp-validation-for="AppointmentDate"
-              class="text-danger"></span>
+</div>
+
+<!-- Available Time Slots -->
+<div class="card bg-light mb-3">
+
+    <div class="card-body">
+
+        <h6 class="mb-3">
+            Available Time Slots
+        </h6>
+
+        <div id="availableSlotsMessage"
+             class="small text-muted mb-2"
+             aria-live="polite">
+
+            Select a service, veterinarian and date
+            to view available time slots.
+
+        </div>
+
+        <div id="availableSlotsContainer"
+             class="d-flex flex-wrap gap-2">
+        </div>
 
     </div>
 
-    <div class="col-md-6 mb-3">
+</div>
 
-        <label asp-for="StartTime"
-               class="form-label"></label>
+<div class="mb-3">
 
-        <input asp-for="StartTime"
-               type="time"
-               asp-format="{0:HH:mm}"
-               id="startTimeInput"
-               class="form-control" />
+    <label asp-for="StartTime"
+           class="form-label"></label>
 
-        <span asp-validation-for="StartTime"
-              class="text-danger"></span>
+    <input asp-for="StartTime"
+           type="time"
+           asp-format="{0:HH:mm}"
+           id="startTimeInput"
+           class="form-control" />
 
+    <span asp-validation-for="StartTime"
+          class="text-danger"></span>
+
+    <div class="form-text">
+        Select an available time slot or enter a time manually.
+        Availability will be verified when you submit.
     </div>
 
 </div>

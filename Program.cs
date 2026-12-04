@@ -24,9 +24,23 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
+// API antiforgery protection
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+});
+
 builder.Services.AddScoped<
     IAppointmentService,
     AppointmentService>();
+
+builder.Services.AddScoped<
+    IAvailabilityService,
+    AvailabilityService>();
+
+builder.Services.AddScoped<
+    IVaccinationService,
+    VaccinationService>();
 
 var app = builder.Build();
 
@@ -57,6 +71,9 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+// REST API endpoints
+app.MapControllers();
 
 app.MapRazorPages();
 
